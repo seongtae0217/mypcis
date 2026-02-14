@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}대학통합정보시스템{% endblock %}</title>
+    <style>
+        /* Nexa ERP 표준 레이아웃 설정 */
+        body { 
+            font-family: 'Malgun Gothic', 'Dotum', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            height: 100vh; 
+            background: #ffffff; 
+            color: #333; 
+            font-size: 12px; 
+            overflow: hidden; 
+        }
+        
+        /* 사이드바 디자인 */
+        .sidebar { 
+            width: 220px; 
+            background: #3d464c; 
+            color: #fff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .sidebar-header { 
+            padding: 20px; 
+            text-align: center; 
+            background: #2e363b; 
+            font-weight: bold; 
+            font-size: 14px; 
+            border-bottom: 1px solid #555; 
+            letter-spacing: 1px;
+        }
+        
+        .sidebar-nav { 
+            flex: 1; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        /* 메뉴 그룹 타이틀 */
+        .nav-group-title { 
+            padding: 15px 20px 5px 20px; 
+            font-size: 11px; 
+            color: #8a99a5; 
+            font-weight: bold; 
+            background: #343c42; 
+        }
+        
+        /* 메뉴 링크 스타일 */
+        .sidebar-nav a { 
+            display: block; 
+            padding: 10px 20px 10px 30px; 
+            color: #adb5bd; 
+            text-decoration: none; 
+            transition: all 0.2s; 
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-nav a:hover { 
+            background: #4d585f; 
+            color: #fff; 
+            padding-left: 35px; 
+        }
+        
+        .active-link { 
+            background: #4d585f; 
+            color: #fff !important; 
+            padding-left: 35px !important; 
+            border-left: 3px solid #3498db !important; 
+        }
+
+        /* 로그아웃 버튼 (하단 고정 섹션) */
+        .sidebar-footer {
+            border-top: 1px solid #4d585f;
+            background: #2e363b;
+        }
+        
+        .nav-logout { 
+            display: block; 
+            padding: 15px 20px; 
+            color: #ff9999 !important; 
+            text-decoration: none; 
+            font-weight: bold; 
+            text-align: center;
+            transition: background 0.2s; 
+        }
+        
+        .nav-logout:hover { 
+            background: #d93025 !important; 
+            color: #ffffff !important; 
+        }
+
+        /* 메인 콘텐츠 영역 */
+        .main { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
+        
+        .title-bar { 
+            background: #f2f2f2; 
+            padding: 12px 20px; 
+            border-bottom: 1px solid #ccc; 
+            font-weight: bold; 
+            color: #444; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content { 
+            padding: 20px; 
+            flex: 1; 
+            overflow-y: auto; 
+            background-color: #fff;
+        }
+
+        /* 공통 버튼/입력창 스타일 (필요 시) */
+        input, select { font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">UNIVERSITY ERP</div>
+        
+        <div class="sidebar-nav">
+            <a href="/" class="{% if request.path == '/' %}active-link{% endif %}" style="padding: 15px 20px; font-weight: bold; color: #fff;">■ 홈 대시보드</a>
+
+            <div class="nav-group-title">개인정보 관리</div>
+            <a href="/profile_view" class="{% if request.path == '/profile_view' %}active-link{% endif %}">신상정보 조회</a>
+            <a href="/profile_edit" class="{% if request.path == '/profile_edit' %}active-link{% endif %}">신상정보 수정</a>
+
+            <div class="nav-group-title">학사 행정</div>
+            <a href="/input_grade" class="{% if request.path == '/input_grade' %}active-link{% endif %}">성적 데이터 입력</a>
+            <a href="/view_grade" class="{% if request.path == '/view_grade' %}active-link{% endif %}">전체 성적 조회</a>
+            <a href="/view_spec" class="{% if request.path == '/view_spec' %}active-link{% endif %}">졸업인증 현황조회</a>
+            <a href="/input_spec" class="{% if request.path == '/input_spec' %}active-link{% endif %}">졸업인증 항목등록</a>
+
+            <div class="nav-group-title">과제 및 포트폴리오</div>
+            <a href="/input_portfolio" class="{% if request.path == '/input_portfolio' %}active-link{% endif %}">과제물 업로드</a>
+            <a href="/portfolio" class="{% if request.path == '/portfolio' %}active-link{% endif %}">나의 포트폴리오</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="/logout" class="nav-logout">LOGOUT (시스템 종료)</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="title-bar">
+            <span>{% block title_path %}{% endblock %}</span>
+            <span style="font-size: 11px; color: #777;">접속자: {{ session.get('name', '사용자') }}님</span>
+        </div>
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

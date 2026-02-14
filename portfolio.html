@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block title %}과제물 보관함{% endblock %}
+{% block title_path %}과제 및 포트폴리오 > 과제물 및 포트폴리오 조회{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .portfolio-view-container { font-family: "Malgun Gothic", sans-serif; }
+
+    /* 설명 텍스트 영역 */
+    .nexa-sub-text { 
+        color: #0052a2; 
+        margin-bottom: 10px; 
+        font-size: 11px; 
+        font-weight: bold;
+        padding-left: 5px; 
+    }
+
+    /* Nexa 그리드 스타일 */
+    .nexa-grid { 
+        width: 100%; 
+        border-collapse: collapse; 
+        table-layout: fixed; 
+        border: 1px solid var(--nexa-border); 
+        background: #fff;
+    }
+    
+    .nexa-grid th { 
+        background: var(--nexa-bg-header); 
+        padding: 6px 5px; 
+        border: 1px solid var(--nexa-border); 
+        color: #333; 
+        font-size: 12px; 
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .nexa-grid td { 
+        padding: 6px 10px; 
+        border: 1px solid var(--nexa-border); 
+        font-size: 12px; 
+        color: #333;
+        text-align: center; 
+        white-space: nowrap; 
+        overflow: hidden; 
+        text-overflow: ellipsis; 
+    }
+    
+    .nexa-grid tr:hover td { background-color: #f1f5fa; }
+
+    /* 파일 링크 스타일 */
+    .nexa-file-link { 
+        color: var(--nexa-blue); 
+        text-decoration: none; 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 5px;
+        font-weight: bold;
+    }
+    .nexa-file-link:hover { text-decoration: underline; }
+
+    /* 데이터 없음 메시지 */
+    .nexa-empty-msg { 
+        padding: 50px; 
+        text-align: center; 
+        color: #999; 
+        font-size: 13px;
+        background: #fdfdfd; 
+    }
+</style>
+
+<div class="portfolio-view-container">
+    <div class="nexa-sub-text">※ 등록된 교과목별 포트폴리오 및 과제물 파일을 관리하고 다운로드할 수 있습니다.</div>
+    
+    <div style="background: #fff; overflow-x: auto;">
+        <table class="nexa-grid">
+            <thead>
+                <tr>
+                    <th style="width: 120px;">학년도/학기</th>
+                    <th style="width: 250px;">교과목명</th>
+                    <th>파일명 (클릭 시 다운로드)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in files %}
+                <tr>
+                    <td>{{ f['year'] }}년 {{ f['semester'] }}</td>
+                    <td style="text-align:left; font-weight:bold; padding-left:15px;">{{ f['title'] }}</td>
+                    <td style="text-align:left; padding-left:15px;">
+                        <a href="/uploads/{{ f['filename'] }}" class="nexa-file-link" target="_blank">
+                            <span style="font-size: 14px;">📁</span> {{ f['filename'] }}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="nexa-empty-msg">현재 조회된 데이터가 없습니다.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

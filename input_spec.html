@@ -1,0 +1,307 @@
+{% extends "layout.html" %}
+{% block title %}졸업인증 등록{% endblock %}
+{% block title_path %}학사행정 > 졸업인증 항목등록{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .spec-input-container { font-family: "Malgun Gothic", sans-serif; }
+
+    /* Nexa 스타일 카드 */
+    .nexa-card { 
+        border: 1px solid var(--nexa-border); 
+        background: #fff;
+        box-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .nexa-card-header { 
+        background: var(--nexa-bg-header); 
+        border-bottom: 1px solid var(--nexa-border);
+        padding: 6px 12px;
+        font-weight: bold;
+        font-size: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+    .nexa-card-header::before {
+        content: "▶";
+        font-size: 9px;
+        margin-right: 6px;
+        color: var(--nexa-blue);
+    }
+
+    /* Nexa 스타일 입력 테이블 */
+    .nexa-input-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .nexa-input-table th { 
+        background: #f4f4f4; 
+        border: 1px solid var(--nexa-border); 
+        padding: 8px 12px; 
+        text-align: left; 
+        width: 25%; 
+        font-size: 12px;
+        color: #444; 
+    }
+    .nexa-input-table td { 
+        border: 1px solid var(--nexa-border); 
+        padding: 8px 10px; 
+        font-size: 13px; 
+        color: #333;
+        background: #fff;
+    }
+
+    /* 입력 요소 스타일 */
+    input[type="text"], input[type="number"], input[type="date"], select {
+        width: 100%;
+        height: 22px;
+        border: 1px solid var(--nexa-border);
+        padding: 0 5px;
+        font-size: 12px;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+    input:focus, select:focus { border-color: var(--nexa-blue); outline: none; background-color: #f0f7ff; }
+
+    /* 배점표 전용 그리드 스타일 */
+    .nexa-info-grid { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; border: 1px solid var(--nexa-border); }
+    .nexa-info-grid th { 
+        background: #606d81; 
+        color: white; 
+        border: 1px solid #4e5969; 
+        padding: 5px; 
+        text-align: center; 
+        font-weight: bold;
+    }
+    .nexa-info-grid td { border: 1px solid #ddd; padding: 5px 8px; vertical-align: middle; line-height: 1.4; }
+    .category-bg { background: #f9f9f9; font-weight: bold; text-align: center !important; color: #333; }
+    .text-center { text-align: center; }
+    .highlight-red { color: #d93025; font-weight: bold; }
+
+    /* 버튼 스타일 */
+    .nexa-btn-save { 
+        background: var(--nexa-blue); color: white; border: 1px solid #004080; 
+        padding: 8px 40px; cursor: pointer; font-size: 13px; font-weight: bold; border-radius: 2px;
+    }
+
+    /* 안내 문구 */
+    .nexa-alert-box {
+        margin-top: 15px; font-size: 12px; background: #fffde7; padding: 12px; 
+        border: 1px solid #ffe58f; line-height: 1.6; color: #856404;
+    }
+</style>
+
+<div class="spec-input-container">
+    <div class="nexa-card">
+        <div class="nexa-card-header">졸업인증 정보 입력</div>
+        <form action="/insert_spec" method="post" enctype="multipart/form-data" style="padding:15px;">
+            <table class="nexa-input-table">
+                <tr>
+                    <th>인증 카테고리</th>
+                    <td>
+                        <select name="category" id="category" onchange="toggleAdvisor()" required>
+                            <option value="">-- 항목 선택 --</option>
+                            <option value="외국어능력">외국어능력 (필수)</option>
+                            <option value="취업">취업</option>
+                            <option value="실습">실습</option>
+                            <option value="교과/융합교육과정">교과 및 융합교육과정</option>
+                            <option value="자격증">전공/컴퓨터 자격증</option>
+                            <option value="봉사활동">봉사활동</option>
+                            <option value="상담실적">상담실적</option>
+                            <option value="학과활동">학과활동</option>
+                            <option value="대내외활동">대내외 활동</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th>기준 날짜(취득일)</th>
+                    <td><input type="date" name="spec_date" required></td>
+                </tr>
+                <tr id="advisor_row" style="display:none;">
+                    <th>상담 교수</th>
+                    <td><input type="text" name="advisor" placeholder="상담을 진행한 교수님 성함"></td>
+                </tr>
+                <tr>
+                    <th>항목명</th>
+                    <td><input type="text" name="item_name" placeholder="예: TOEIC, 컴활 1급, 대외활동 수상 등" required></td>
+                </tr>
+                <tr>
+                    <th>세부 정보</th>
+                    <td><input type="text" name="sub_info" placeholder="예: 750점, 120시간, 상장번호 등"></td>
+                </tr>
+                <tr>
+                    <th>인정 점수</th>
+                    <td><input type="number" name="points" placeholder="배점 기준표를 확인하여 입력" required></td>
+                </tr>
+                <tr>
+                    <th>증빙 자료 첨부</th>
+                    <td>
+                        <input type="file" name="proof_file" accept=".pdf, .jpg, .png, .zip">
+                        <div style="font-size: 11px; color: #888; margin-top: 4px;">* 수료증, 성적표, 사진 등 증빙 파일을 첨부하세요.</div>
+                    </td>
+                </tr>
+            </table>
+            <div style="text-align:center; margin-top:15px;">
+                <button type="submit" class="nexa-btn-save">인증 데이터 저장</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="nexa-card">
+        <div class="nexa-card-header">정치ㆍ언론학과 졸업인증 세부 배점 기준표 (2020학번 이후)</div>
+        <div style="padding: 12px;">
+            <table class="nexa-info-grid">
+                <colgroup>
+                    <col style="width: 14%;">
+                    <col style="width: 20%;">
+                    <col style="width: auto;">
+                    <col style="width: 12%;">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>분류</th>
+                        <th>세부 항목</th>
+                        <th>인정 기준 및 대상</th>
+                        <th>배점</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="4" class="category-bg">외국어능력<br>(필수)</td>
+                        <td>1단계</td>
+                        <td>TOEIC 850 / OPIC AL / 토스 AL / HSK 6급 / JLPT 1급 이상</td>
+                        <td class="text-center">500점</td>
+                    </tr>
+                    <tr>
+                        <td>2단계</td>
+                        <td>TOEIC 750 / OPIC IH / 토스 IH / HSK 5급 / JLPT 2급 이상</td>
+                        <td class="text-center">400점</td>
+                    </tr>
+                    <tr>
+                        <td>3단계</td>
+                        <td>TOEIC 650 / OPIC IM / 토스 IM / HSK 4급 / JLPT 3급 이상</td>
+                        <td class="text-center">200점</td>
+                    </tr>
+                    <tr>
+                        <td>4단계(최저)</td>
+                        <td>TOEIC 500 / OPIC NH·IL / 토스 NH·IL / HSK 3급 / JLPT 4급 이상</td>
+                        <td class="text-center">150점</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="category-bg">취업 및 실습</td>
+                        <td>취업 확정</td>
+                        <td>4대 보험 가입 기업 취업, ROTC 및 장교/부사관 입대</td>
+                        <td class="text-center">500점</td>
+                    </tr>
+                    <tr>
+                        <td>현장실습</td>
+                        <td>IPP사업 또는 4개월 이상의 장기현장실습 참여</td>
+                        <td class="text-center">200점</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="category-bg">교과 및<br>융합교육과정</td>
+                        <td>전공 교과</td>
+                        <td>정치ㆍ언론학과 개설 '캡스톤 디자인' 이수</td>
+                        <td class="text-center">300점</td>
+                    </tr>
+                    <tr>
+                        <td>융합교육과정</td>
+                        <td>다전공(200) / 부전공(150) / TR(100) / MD(50) / CS(20) 이수</td>
+                        <td class="text-center">20~200점</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="5" class="category-bg">자격증</td>
+                        <td>컴퓨터/사무 1</td>
+                        <td>정보처리기사 1급 이상</td>
+                        <td class="text-center">250점</td>
+                    </tr>
+                    <tr>
+                        <td>컴퓨터/사무 2</td>
+                        <td>컴활 1급, 정보처리산업기사, 사무자동화 2급, ITQ OA Master</td>
+                        <td class="text-center">200점</td>
+                    </tr>
+                    <tr>
+                        <td>전공/컴퓨터 3</td>
+                        <td>컴활 2급, 워드 1급, 실용영어/한국어/한자 3급 등</td>
+                        <td class="text-center">150점</td>
+                    </tr>
+                    <tr>
+                        <td>한국사/KBS</td>
+                        <td>한국사능력검정시험, KBS한국어능력시험 2급 이상</td>
+                        <td class="text-center">100점</td>
+                    </tr>
+                    <tr>
+                        <td>기타 관련</td>
+                        <td>기타 본인 다전공/연계전공 관련 자격증</td>
+                        <td class="text-center">건당 100점</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="4" class="category-bg">봉사활동</td>
+                        <td>160시간 이상</td>
+                        <td rowspan="4">한남사회봉사인증제 기준 (필수 40시간 이수 기준)</td>
+                        <td class="text-center">200점</td>
+                    </tr>
+                    <tr>
+                        <td>120~160시간</td>
+                        <td class="text-center">150점</td>
+                    </tr>
+                    <tr>
+                        <td>80~120시간</td>
+                        <td class="text-center">100점</td>
+                    </tr>
+                    <tr>
+                        <td>40~80시간</td>
+                        <td class="text-center">50점</td>
+                    </tr>
+                    <tr>
+                        <td class="category-bg">상담실적</td>
+                        <td>교수상담</td>
+                        <td>매 학기 1회당 5점 (최대 70점 제한)</td>
+                        <td class="text-center">회당 5점</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="3" class="category-bg">학과활동</td>
+                        <td>주요 행사</td>
+                        <td>학과 주최 세미나, 취업특강, 정기총회 등 (최대 200점)</td>
+                        <td class="text-center">회당 30점</td>
+                    </tr>
+                    <tr>
+                        <td>멘토멘티</td>
+                        <td>멘토 활동: 1학기(30점), 2학기 연속 참여 시(+10점)</td>
+                        <td class="text-center">30~40점</td>
+                    </tr>
+                    <tr>
+                        <td>학생 간부</td>
+                        <td>학과 학생회 임원, 학과 동아리 장</td>
+                        <td class="text-center">50점</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="nexa-alert-box">
+                <strong>⚠️ 졸업인증 필수 요건 (정치ㆍ언론학과 내규)</strong><br>
+                1. 졸업인증 총점 <span class="highlight-red">1,000점 이상</span> 취득 필수<br>
+                2. 외국어 영역 최소 150점 이상 성적 필수 (취업 확정 시에만 면제 가능)<br>
+                3. 봉사활동 최소 40시간 이상 이수 필수
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 기존 토글 로직 유지
+function toggleAdvisor() {
+    const category = document.getElementById('category').value;
+    const advisorRow = document.getElementById('advisor_row');
+    advisorRow.style.display = (category === '상담실적') ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

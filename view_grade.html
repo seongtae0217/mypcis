@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+
+{% block title %}전체 성적 조회{% endblock %}
+{% block title_path %}학사 행정 > 전체 성적 조회{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .grade-view-container { font-family: "Malgun Gothic", sans-serif; }
+
+    /* Nexa 스타일 성적 요약 바 */
+    .nexa-summary-bar { 
+        display: flex; 
+        gap: 8px; 
+        padding: 10px; 
+        background: #f4f4f4; 
+        border: 1px solid var(--nexa-border);
+        margin-bottom: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .nexa-summary-item { 
+        background: #fff; 
+        border: 1px solid var(--nexa-border); 
+        padding: 4px 12px; 
+        font-size: 12px; 
+        font-weight: bold;
+        color: #333;
+    }
+    .nexa-summary-item span { color: var(--nexa-blue); margin-left: 5px; }
+    
+    /* 이수구분 뱃지 (Nexa 스타일) */
+    .nexa-badge { 
+        background: #e1f0ff; 
+        border: 1px solid #adc5e7; 
+        padding: 3px 8px; 
+        font-size: 11px; 
+        color: #004080; 
+        font-weight: bold;
+    }
+
+    /* Nexa 스타일 필터 바 */
+    .nexa-filter-bar { 
+        background: #eeeeee; 
+        padding: 8px 15px; 
+        border: 1px solid var(--nexa-border); 
+        display: flex; 
+        gap: 15px; 
+        align-items: center; 
+        margin-bottom: 10px; 
+    }
+    .nexa-filter-bar label { font-size: 12px; font-weight: bold; color: #444; }
+    
+    input, select { 
+        height: 22px; 
+        border: 1px solid var(--nexa-border); 
+        font-size: 12px; 
+        padding: 0 5px; 
+        background: #fff;
+    }
+
+    /* 버튼 스타일 */
+    .btn-nexa-search { 
+        background: #606d81; color: white; border: 1px solid #4f5a6b; 
+        padding: 0 15px; cursor: pointer; height: 22px; font-weight: bold; font-size: 11px;
+    }
+    
+    /* Nexa 그리드 스타일 */
+    .nexa-grid { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid var(--nexa-border); }
+    .nexa-grid th { 
+        background: var(--nexa-bg-header); 
+        padding: 6px 5px; 
+        border: 1px solid var(--nexa-border); 
+        color: #333; 
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .nexa-grid td { 
+        padding: 6px 5px; 
+        border: 1px solid var(--nexa-border); 
+        text-align: center; 
+        font-size: 12px;
+        background: #fff;
+    }
+    .nexa-grid tr:hover td { background-color: #f1f5fa; }
+
+    /* 텍스트 버튼 */
+    .btn-action-edit { color: #0052a2; text-decoration: underline; font-weight: bold; cursor: pointer; }
+    .btn-action-delete { color: #d9534f; text-decoration: underline; margin-left: 8px; font-weight: bold; cursor: pointer; }
+</style>
+
+<div class="grade-view-container">
+    <div class="nexa-summary-bar">
+        <div class="nexa-summary-item">평균평점 <span>{{ gpa }} / 4.5</span></div>
+        <div class="nexa-summary-item">총 취득학점 <span>{{ total_credits }}</span></div>
+        {% for type, credit in type_credits.items() %}
+            {% if credit > 0 %}
+            <div class="nexa-badge">{{ type }} {{ credit }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="nexa-filter-bar">
+        <form action="/view_grade" method="get" style="display: flex; gap: 12px; align-items: center; flex: 1;">
+            <label>학년도</label>
+            <input type="number" name="f_year" value="{{ request.args.get('f_year', '') }}" style="width:60px;">
+            
+            <label>학기</label>
+            <select name="f_sem">
+                <option value="">전체</option>
+                <option value="1학기" {% if request.args.get('f_sem') == '1학기' %}selected{% endif %}>1학기</option>
+                <option value="2학기" {% if request.args.get('f_sem') == '2전기' %}selected{% endif %}>2학기</option>
+                <option value="여름학기" {% if request.args.get('f_sem') == '여름학기' %}selected{% endif %}>여름학기</option>
+                <option value="겨울학기" {% if request.args.get('f_sem') == '겨울학기' %}selected{% endif %}>겨울학기</option>
+            </select>
+
+            <label>이수구분</label>
+            <select name="f_type">
+                <option value="">전체</option>
+                <optgroup label="그룹 선택">
+                    <option value="전공" {% if request.args.get('f_type') == '전공' %}selected{% endif %}>전공 전체(전필+전선)</option>
+                    <option value="2전공" {% if request.args.get('f_type') == '2전공' %}selected{% endif %}>2전공 전체(2전필+2전선)</option>
+                    <option value="교양" {% if request.args.get('f_type') == '교양' %}selected{% endif %}>교양 전체(교필+교선)</option>
+                </optgroup>
+                <optgroup label="개별 선택">
+                    <option value="전필" {% if request.args.get('f_type') == '전필' %}selected{% endif %}>전공필수</option>
+                    <option value="전선" {% if request.args.get('f_type') == '전선' %}selected{% endif %}>전공선택</option>
+                    <option value="2전필" {% if request.args.get('f_type') == '2전필' %}selected{% endif %}>2전공필수</option>
+                    <option value="2전선" {% if request.args.get('f_type') == '2전선' %}selected{% endif %}>2전공선택</option>
+                    <option value="교필" {% if request.args.get('f_type') == '교필' %}selected{% endif %}>교양필수</option>
+                    <option value="교선" {% if request.args.get('f_type') == '교선' %}selected{% endif %}>교양선택</option>
+                </optgroup>
+            </select>
+            <button type="submit" class="btn-nexa-search">조회</button>
+        </form>
+    </div>
+
+    <div style="background: #fff; overflow-x: auto;">
+        <table class="nexa-grid">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">학년도</th>
+                    <th style="width: 90px;">학기</th>
+                    <th>교과목명</th>
+                    <th style="width: 90px;">이수구분</th>
+                    <th style="width: 50px;">학점</th>
+                    <th style="width: 70px;">등급</th>
+                    <th style="width: 60px;">재수강</th>
+                    <th style="width: 110px;">관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in grades %}
+                <tr>
+                    <td>{{ r['year'] }}</td>
+                    <td>{{ r['semester'] }}</td>
+                    <td style="text-align:left; padding-left:10px;">{{ r['title'] }}</td>
+                    <td>{{ r['type'] }}</td>
+                    <td>{{ r['credit'] }}</td>
+                    <td style="font-weight:bold; color: var(--nexa-blue);">{{ r['grade'] }}</td>
+                    <td>{{ r['retake'] or '-' }}</td>
+                    <td>
+                        <a href="/edit_grade/{{ r['id'] }}" class="btn-action-edit">수정</a>
+                        <a href="/delete_grade/{{ r['id'] }}" class="btn-action-delete" onclick="return confirm('정말 삭제하시겠습니까?');">삭제</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="padding: 50px; color: #999;">조회된 성적 데이터가 없습니다.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 기존 엑셀/PDF 다운로드 로직 유지
+    function downloadFiltered(type) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetUrl = (type === 'pdf') ? "/download_pdf" : "/download_excel";
+        window.location.href = targetUrl + "?" + urlParams.toString();
+    }
+</script>        
+{% endblock %}

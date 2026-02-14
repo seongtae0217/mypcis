@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>University ERP - Login</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #e9ecf0; }
+        .login-box { width: 380px; background-color: #fff; border: 1px solid #999; box-shadow: 5px 5px 0px rgba(0,0,0,0.05); }
+        .login-header { background: #3d464c; padding: 15px 20px; border-bottom: 2px solid #0052a2; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+        .login-body { padding: 40px 30px; }
+        .input-label { font-size: 11px; font-weight: bold; color: #555; margin-bottom: 5px; display: block; }
+        .input-label::before { content: "■"; color: #0052a2; font-size: 8px; margin-right: 5px; }
+        .input-group { margin-bottom: 15px; }
+        input { width: 100%; height: 35px; border: 1px solid #c1c1c1; padding: 0 10px; font-size: 12px; box-sizing: border-box; }
+        input:focus { border: 1px solid #0052a2; outline: none; }
+        .btn-submit { width: 100%; height: 45px; background-color: #0052a2; color: white; border: none; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        .btn-submit:hover { background-color: #003d79; }
+        .alert-box { background-color: #fce8e6; border: 1px solid #ea4335; color: #c5221f; padding: 10px; font-size: 11px; text-align: center; margin-bottom: 20px; }
+        
+        /* 추가된 스타일: 하단 링크 영역 */
+        .login-footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 11px;
+        }
+        .login-footer a {
+            color: #666;
+            text-decoration: none;
+        }
+        .login-footer a:hover {
+            color: #0052a2;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-header">
+            <h1 style="margin:0; font-size:15px;">통합정보시스템</h1>
+            <span style="font-size:10px; color:#adb5bd;">ERP LOGIN</span>
+        </div>
+
+        <div class="login-body">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}<div class="alert-box">{{ messages[0] }}</div>{% endif %}
+            {% endwith %}
+
+            <form action="" method="POST" autocomplete="off">
+                <div class="input-group">
+                    <label class="input-label">사용자 아이디 (ID)</label>
+                    <input type="text" name="username" placeholder="아이디 입력" required autofocus>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">비밀번호 (Password)</label>
+                    <input type="password" name="password" placeholder="비밀번호 입력" required autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-submit">LOGIN (접속)</button>
+            </form>
+
+            <div class="login-footer">
+                <a href="/register">아직 계정이 없으신가요? <b>계정 만들기</b></a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

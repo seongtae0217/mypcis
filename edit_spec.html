@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #ccc;">
+    <div style="background: #ececec; padding: 10px; font-weight: bold; border-bottom: 1px solid #ccc;">졸업인증 정보 수정</div>
+    <form action="/edit_spec/{{ s['id'] }}" method="post" style="padding: 20px;">
+        <table style="width: 100%; border-collapse: collapse;">
+             <tr>
+                 <th style="text-align:left; padding:10px;">인증 카테고리</th>
+                  <td>
+       		 <select name="category" id="category" onchange="toggleAdvisor()" required style="width:100%; height:28px;">
+                                         <option value="">-- 항목 선택 --</option>
+                                         <option value="외국어능력" {% if s['category'] == '외국어능력' %}selected{% endif %}>외국어능력 (필수)</option>
+                                        <option value="취업" {% if s['category'] == '취업' %}selected{% endif %}>취업</option>
+                                        <option value="실습" {% if s['category'] == '실습' %}selected{% endif %}>실습</option>
+                                        <option value="교과/융합교육과정" {% if s['category'] == '교과/융합교육과정' %}selected{% endif %}>교과 및 융합교육과정</option>
+                                        <option value="자격증" {% if s['category'] == '자격증' %}selected{% endif %}>전공/컴퓨터 자격증</option>
+                                        <option value="봉사활동" {% if s['category'] == '봉사활동' %}selected{% endif %}>봉사활동</option>
+                                        <option value="상담실적" {% if s['category'] == '상담실적' %}selected{% endif %}>상담실적</option>
+                                        <option value="학과활동" {% if s['category'] == '학과활동' %}selected{% endif %}>학과활동</option>
+            			  <option value="대내외활동" {% if s['category'] == '대내외활동' %}selected{% endif %}>대내외 활동</option>
+            			  <option value="기타" {% if s['category'] == '기타' %}selected{% endif %}>기타</option>
+        		   </select>
+    	       </td>
+	</tr>
+            <tr>
+                <th style="text-align:left; padding:10px;">기준 날짜</th>
+                <td><input type="date" name="spec_date" value="{{ s['spec_date'] }}" required style="width:100%;"></td>
+            </tr>
+            <tr id="advisor_row" style="{% if s['category'] != '상담실적' %}display:none;{% endif %}">
+                <th style="text-align:left; padding:10px;">상담 교수</th>
+                <td><input type="text" name="advisor" value="{{ s['advisor'] }}" style="width:100%;"></td>
+            </tr>
+            <tr>
+                <th style="text-align:left; padding:10px;">항목명</th>
+                <td><input type="text" name="item_name" value="{{ s['item_name'] }}" required style="width:100%;"></td>
+            </tr>
+            <tr>
+                <th style="text-align:left; padding:10px;">취득 점수</th>
+                <td><input type="number" name="points" value="{{ s['points'] }}" required style="width:100%;"></td>
+            </tr>
+            <tr>
+                <th style="text-align:left; padding:10px;">세부 정보</th>
+                <td><input type="text" name="sub_info" value="{{ s['sub_info'] }}" style="width:100%;"></td>
+            </tr>
+        </table>
+        <div style="text-align: center; margin-top: 20px;">
+            <button type="submit" style="background: #606d81; color: white; border: none; padding: 10px 40px; font-weight: bold; cursor: pointer;">수정 완료</button>
+            <a href="/view_spec" style="margin-left:10px; text-decoration:none; color:#666;">취소</a>
+        </div>
+    </form>
+</div>
+<script>
+function toggleAdvisor() {
+    const category = document.getElementById('category').value;
+    document.getElementById('advisor_row').style.display = (category === '상담실적') ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

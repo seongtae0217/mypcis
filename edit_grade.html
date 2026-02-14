@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>대학통합정보시스템 - 성적수정</title>
+    <style>
+        /* Nexa 스타일 공통 설정 */
+        body { font-family: 'Malgun Gothic', 'Dotum', sans-serif; margin: 0; display: flex; height: 100vh; background: #ffffff; color: #333; font-size: 12px; }
+        
+        /* 사이드바 디자인 */
+        .sidebar { width: 220px; background: #3d464c; color: #fff; flex-shrink: 0; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 15px; text-align: center; background: #2e363b; font-weight: bold; font-size: 14px; border-bottom: 1px solid #555; }
+        .sidebar-nav { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        
+        /* 그룹 제목 스타일 */
+        .nav-group-title { padding: 15px 20px 5px 20px; font-size: 11px; color: #8a99a5; font-weight: bold; background: #343c42; }
+        
+        /* 개별 메뉴 스타일 */
+        .sidebar-nav a { display: block; padding: 10px 20px 10px 30px; color: #adb5bd; text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s; }
+        .sidebar-nav a:hover { background: #4d585f; color: #fff; padding-left: 35px; }
+
+        /* 대시보드 전용 스타일 */
+        .nav-single { padding: 12px 20px !important; color: #fff !important; font-weight: bold; border-bottom: 1px solid #4d585f !important; }
+
+        /* 메인 콘텐츠 영역 */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .title-bar { background: #f2f2f2; padding: 10px 20px; border-bottom: 1px solid #ccc; font-weight: bold; color: #444; }
+        .content { padding: 20px; flex: 1; overflow-y: auto; }
+
+        /* 폼 카드 스타일 */
+        .form-card { background: white; border: 1px solid #ccc; border-radius: 2px; }
+        .section-header { background: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%); padding: 8px 15px; border-bottom: 1px solid #ccc; font-weight: bold; color: #444; }
+        .input-table { width: 100%; border-collapse: collapse; }
+        .input-table th { background: #f7f7f7; padding: 10px 12px; border: 1px solid #ccc; text-align: left; width: 15%; color: #666; }
+        .input-table td { padding: 8px 10px; border: 1px solid #ccc; width: 35%; }
+        
+        input, select { width: 100%; height: 24px; border: 1px solid #ccc; border-radius: 2px; font-size: 12px; padding: 0 5px; box-sizing: border-box; }
+        .bottom-bar { padding: 20px; text-align: center; border-top: 1px solid #eee; background: #fafafa; }
+        
+        .btn-save { background: #606d81; color: white; border: 1px solid #4f5a6b; padding: 6px 25px; cursor: pointer; font-weight: bold; }
+        .btn-cancel { color: #666; text-decoration: none; font-size: 11px; margin-left: 10px; border: 1px solid #ccc; padding: 5px 15px; background: #fff; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">UNIVERSITY ERP</div>
+        <div class="sidebar-nav">
+            <a href="/" class="nav-single">🏠 홈 대시보드</a>
+
+            <div class="nav-group-title">👤 개인정보 관리</div>
+            <a href="/profile_view">신상정보 조회</a>
+            <a href="/profile_edit">신상정보 수정</a>
+
+            <div class="nav-group-title">📊 학사 행정</div>
+            <a href="/input_grade">성적 데이터 입력</a>
+            <a href="/view_grade">전체 성적 조회</a>
+
+            <div class="nav-group-title">📁 과제 및 포트폴리오</div>
+            <a href="/input_portfolio">과제물 등록</a>
+            <a href="/portfolio">과제물 보관함</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="title-bar">성적관리 > 성적정보수정</div>
+
+        <div class="content">
+            <div class="form-card">
+                <div class="section-header">대상 성적 정보 수정 (성적 ID: {{ g['id'] }})</div>
+                <form action="/update_grade/{{ g['id'] }}" method="post">
+                    <table class="input-table">
+                        <tr>
+                            <th>학년도</th>
+                            <td><input type="number" name="year" value="{{ g['year'] }}" required></td>
+                            <th>학기</th>
+                            <td>
+                                <select name="semester">
+                                    <option value="1학기" {% if g['semester'] == '1학기' %}selected{% endif %}>1학기</option>
+                                    <option value="여름학기" {% if g['semester'] == '여름학기' %}selected{% endif %}>여름학기</option>
+                                    <option value="2학기" {% if g['semester'] == '2학기' %}selected{% endif %}>2학기</option>
+                                    <option value="겨울학기" {% if g['semester'] == '겨울학기' %}selected{% endif %}>겨울학기</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>교과목명</th>
+                            <td><input type="text" name="title" value="{{ g['title'] }}" required></td>
+                            <th>이수구분</th>
+                            <td>
+                                <select name="category">
+                                    <option value="전필" {% if g['type'] == '전필' %}selected{% endif %}>전공필수</option>
+                                    <option value="전선" {% if g['type'] == '전선' %}selected{% endif %}>전공선택</option>
+                                    <option value="2전필" {% if g['type'] == '2전필' %}selected{% endif %}>2전공필수</option>
+                                    <option value="2전선" {% if g['type'] == '2전선' %}selected{% endif %}>2전공선택</option>
+                                    <option value="교필" {% if g['type'] == '교필' %}selected{% endif %}>교양필수</option>
+                                    <option value="교선" {% if g['type'] == '교선' %}selected{% endif %}>교양선택</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>학점</th>
+                            <td><input type="number" name="credit" value="{{ g['credit'] }}" required></td>
+                            <th>성적등급</th>
+                            <td>
+                                <select name="grade">
+                                    {% for grade in ["A+", "A0", "A-", "B+", "B0", "B-", "C+", "C0", "C-", "D+", "D0", "D-", "F", "P"] %}
+                                    <option value="{{ grade }}" {% if g['grade'] == grade %}selected{% endif %}>{{ grade }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>재수강여부</th>
+                            <td colspan="3">
+                                <input type="checkbox" name="retake" style="width:auto; height:auto;" {% if g['retake'] == 'Y' %}checked{% endif %}> (체크 시 재수강 처리)
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="bottom-bar">
+                        <button type="submit" class="btn-save">수정 내용 저장</button>
+                        <a href="/view_grade" class="btn-cancel">취소 및 돌아가기</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

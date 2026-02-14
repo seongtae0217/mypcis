@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+
+{% block title %}메인 대시보드{% endblock %}
+{% block title_path %}메인 > 대시보드{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    /* 컨테이너 및 그리드 */
+    .dashboard-container { padding: 0; background-color: #ffffff; font-family: "Malgun Gothic", sans-serif; }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; margin-top: 10px; }
+
+    /* Nexa 스타일 카드(컴포넌트) */
+    .nexa-card { 
+        border: 1px solid var(--nexa-border); 
+        background: #fff;
+        box-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        margin-bottom: 10px;
+    }
+    .nexa-card-header { 
+        background: var(--nexa-bg-header); 
+        border-bottom: 1px solid var(--nexa-border);
+        padding: 6px 12px;
+        font-weight: bold;
+        font-size: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+    .nexa-card-header::before {
+        content: "▶";
+        font-size: 9px;
+        margin-right: 6px;
+        color: var(--nexa-blue);
+    }
+    .nexa-card-body { padding: 15px; }
+
+    /* Nexa 스타일 정보 테이블 */
+    .nexa-info-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+    .nexa-info-table th { 
+        background: #f4f4f4; 
+        border: 1px solid var(--nexa-border); 
+        padding: 8px; 
+        width: 120px; 
+        text-align: center; 
+        font-size: 12px; 
+        color: #444;
+    }
+    .nexa-info-table td { 
+        border: 1px solid var(--nexa-border); 
+        padding: 8px 12px; 
+        font-size: 13px; 
+        color: #333;
+    }
+
+    /* 프로그레스 바 (Nexa 스타일) */
+    .prog-group { margin-bottom: 12px; }
+    .prog-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-weight: bold; color: #555; }
+    .prog-bg { background: #eee; height: 16px; border: 1px solid #ccc; padding: 1px; }
+    .prog-fill { height: 100%; transition: width 0.5s ease-in-out; }
+    
+    .bg-nexa-blue { background-color: #3498db; }
+    .bg-nexa-green { background-color: #2ecc71; }
+    .bg-nexa-purple { background-color: #9b59b6; }
+    .bg-nexa-orange { background-color: #e67e22; }
+
+    /* 차트 영역 */
+    .chart-box { height: 260px; border: 1px solid #f0f0f0; padding: 5px; }
+</style>
+
+<div class="dashboard-container">
+    <div class="nexa-card">
+        <div class="nexa-card-header">기본 인적사항</div>
+        <div class="nexa-card-body">
+            <table class="nexa-info-table">
+                <tr>
+                    <th>성명</th>
+                    <td><strong>{{ user }}</strong>님, 환영합니다.</td>
+                    <th>소속대학</th>
+                    <td>
+                        {% if profile and profile.major_college %}
+                            {{ profile.major_college }}
+                        {% else %}
+                            정보 미등록
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>주전공</th>
+                    <td>
+                        {% if profile and profile.major_dept %}
+                            {{ profile.major_dept }} ({{ profile.major_name }})
+                        {% else %}
+                            정보 미등록
+                        {% endif %}
+                    </td>
+                    {% if is_multi %}
+                    <th>복수전공</th>
+                    <td>{{ profile.multi_college }} {{ profile.multi_dept }} ({{ profile.multi_name }})</td>
+                    {% else %}
+                    <th>학번</th>
+                    <td>20231863</td>
+                    {% endif %}
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="nexa-card">
+            <div class="nexa-card-header">학점 및 졸업인증 자가진단</div>
+            <div class="nexa-card-body">
+                <div class="prog-group">
+                    <div class="prog-label"><span>졸업 합계 학점 ({{ total_earned }}/{{ grad_total_req }})</span><span>{{ (total_earned/grad_total_req*100)|round(1) }}%</span></div>
+                    <div class="prog-bg"><div class="prog-fill bg-nexa-blue" style="width: {{ (total_earned/grad_total_req*100) }}%;"></div></div>
+                </div>
+                
+                <div class="prog-group">
+                    <div class="prog-label"><span>주전공 이수 학점 ({{ major_earned }}/{{ major_req }})</span><span>{{ (major_earned/major_req*100)|round(1) }}%</span></div>
+                    <div class="prog-bg"><div class="prog-fill bg-nexa-green" style="width: {{ (major_earned/major_req*100) }}%;"></div></div>
+                </div>
+
+                <div class="prog-group">
+                    <div class="prog-label"><span>복수전공 이수 학점 ({{ multi_earned }}/{{ multi_req }})</span><span>{{ (multi_earned/multi_req*100)|round(1) }}%</span></div>
+                    <div class="prog-bg"><div class="prog-fill bg-nexa-purple" style="width: {{ (multi_earned/multi_req*100) }}%;"></div></div>
+                </div>
+
+                <div class="prog-group">
+                    <div class="prog-label"><span>졸업인증 점수 ({{ grad_total_points }}/1000)</span><span>{{ (grad_total_points/1000*100 if grad_total_points < 1000 else 100)|round(1) }}%</span></div>
+                    <div class="prog-bg"><div class="prog-fill bg-nexa-orange" style="width: {{ (grad_total_points/1000*100 if grad_total_points < 1000 else 100) }}%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nexa-card">
+            <div class="nexa-card-header">학기별 평점 추이 분석 (GPA Analysis)</div>
+            <div class="nexa-card-body">
+                <div class="chart-box">
+                    <canvas id="gpaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('gpaChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { 
+                labels: {{ chart_labels|tojson if chart_labels else ["2023-1", "2023-2", "2024-1", "2024-2", "2025-1", "2025-2"]|tojson }}, 
+                datasets: [{ 
+                    label: 'GPA', 
+                    data: {{ chart_values|tojson if chart_values else [4.3, 3.8, 4.2, 4.4, 4.31, 4.4]|tojson }}, 
+                    borderColor: '#0052a2', 
+                    backgroundColor: 'rgba(0, 82, 162, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#fff',
+                    fill: true,
+                    tension: 0.1
+                }] 
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                scales: { 
+                    y: { min: 0, max: 4.5, ticks: { font: { size: 10 } } },
+                    x: { ticks: { font: { size: 10 } } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+</script>
+{% endblock %}

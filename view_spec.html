@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block title %}졸업인증 현황{% endblock %}
+{% block title_path %}학사행정 > 졸업인증 현황조회{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .spec-view-container { font-family: "Malgun Gothic", sans-serif; }
+
+    /* Nexa 스타일 통합 스테이터스 바 */
+    .nexa-status-bar {
+        display: flex;
+        background: #fdfdfd;
+        border: 1px solid var(--nexa-border);
+        margin-bottom: 15px;
+        box-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+        height: 70px;
+    }
+
+    .status-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-right: 1px solid #e0e0e0;
+    }
+    .status-section:last-child { border-right: none; }
+
+    .status-label {
+        font-size: 11px;
+        color: #666;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .status-label .bullet { color: var(--nexa-blue); margin-right: 4px; }
+
+    .status-val {
+        font-size: 19px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .txt-pass { color: #218838; } 
+    .txt-fail { color: #d93025; } 
+    .txt-info { color: var(--nexa-blue); }
+
+    /* Nexa 그리드 스타일 */
+    .nexa-grid { width: 100%; border-collapse: collapse; border: 1px solid var(--nexa-border); background: #fff; table-layout: fixed; }
+    
+    .nexa-grid th { 
+        background: var(--nexa-bg-header); 
+        padding: 6px 10px; 
+        border: 1px solid var(--nexa-border); 
+        font-size: 12px; 
+        color: #333; 
+        font-weight: bold;
+    }
+    .nexa-grid td { 
+        padding: 6px 10px; 
+        border: 1px solid #e2e2e2; 
+        text-align: center; 
+        font-size: 12px; 
+        color: #333; 
+        word-break: break-all;
+    }
+    .nexa-grid tr:hover td { background-color: #f1f5fa; }
+    
+    /* 관리 버튼 스타일 */
+    .btn-action-edit { color: var(--nexa-blue); text-decoration: underline; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-action-del { color: #d93025; text-decoration: underline; margin-left: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+
+    .point-tag { font-weight: bold; color: var(--nexa-blue); font-size: 14px; }
+</style>
+
+<div class="spec-view-container">
+    <div class="nexa-status-bar">
+        <div class="status-section">
+            <div class="status-label"><span class="bullet">■</span>인증 총점 (Total Score)</div>
+            <div class="status-val {% if total_points >= 1000 %}txt-pass{% endif %}">
+                {{ total_points }} <span style="font-size: 12px; color: #aaa; font-weight: normal;">/ 1000</span>
+            </div>
+        </div>
+        
+        <div class="status-section">
+            <div class="status-label"><span class="bullet">■</span>외국어 필수조건 (Language)</div>
+            <div class="status-val">
+                {% if is_employed %}
+                    <span class="txt-info">면제(취업)</span>
+                {% elif has_foreign_req %}
+                    <span class="txt-pass">충족(Pass)</span>
+                {% else %}
+                    <span class="txt-fail">미충족(Fail)</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="status-section">
+            <div class="status-label"><span class="bullet">■</span>졸업 인증 결과 (Status)</div>
+            <div class="status-val {% if can_graduate %}txt-pass{% else %}txt-fail{% endif %}">
+                {% if can_graduate %}PASSED{% else %}FAILED{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <table class="nexa-grid">
+        <colgroup>
+            <col style="width: 90px;"> 
+            <col style="width: 80px;">  
+            <col style="width: 25%;">   
+            <col style="width: auto;">  
+            <col style="width: 70px;">  
+            <col style="width: 100px;"> 
+        </colgroup>
+        <thead>
+            <tr>
+                <th>날짜</th>
+                <th>구분</th>
+                <th>항목명 (상담교수)</th>
+                <th>세부정보</th>
+                <th>점수</th>
+                <th>관리</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in specs %}
+            <tr>
+                <td>{{ s['spec_date'] }}</td>
+                <td>{{ s['category'] }}</td>
+                <td style="text-align:left; padding-left:10px; font-weight:bold;">
+                    {{ s['item_name'] }}
+                    {% if s['advisor'] %}<br><span style="color:#888; font-weight:normal; font-size:11px;">({{ s['advisor'] }} 교수)</span>{% endif %}
+                </td>
+                <td style="text-align:left; padding-left:10px;">{{ s['sub_info'] }}</td>
+                <td class="point-tag">{{ s['points'] }}</td>
+                <td>
+                    <a href="/edit_spec/{{ s['id'] }}" class="btn-action-edit">수정</a>
+                    <a href="/delete_spec/{{ s['id'] }}" class="btn-action-del" onclick="return confirm('정말 삭제하시겠습니까?');">삭제</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 40px; color: #999;">등록된 졸업인증 항목이 없습니다.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

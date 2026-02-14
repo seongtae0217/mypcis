@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+
+{% block title %}포트폴리오 등록{% endblock %}
+{% block title_path %}과제 및 포트폴리오 > 과제물 및 포트폴리오 업로드{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .portfolio-container { font-family: "Malgun Gothic", sans-serif; display: flex; flex-direction: column; align-items: center; }
+
+    /* Nexa 스타일 카드 */
+    .nexa-card { 
+        border: 1px solid var(--nexa-border); 
+        background: #fff;
+        box-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        margin-bottom: 15px;
+        width: 100%;
+        max-width: 700px;
+    }
+    .nexa-card-header { 
+        background: var(--nexa-bg-header); 
+        border-bottom: 1px solid var(--nexa-border);
+        padding: 6px 12px;
+        font-weight: bold;
+        font-size: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+    .nexa-card-header::before {
+        content: "▶";
+        font-size: 9px;
+        margin-right: 6px;
+        color: var(--nexa-blue);
+    }
+
+    /* Nexa 스타일 입력 테이블 */
+    .nexa-input-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .nexa-input-table th { 
+        background: #f4f4f4; 
+        border: 1px solid var(--nexa-border); 
+        padding: 10px 12px; 
+        text-align: left; 
+        width: 30%; 
+        font-size: 12px;
+        color: #444; 
+    }
+    .nexa-input-table td { 
+        border: 1px solid var(--nexa-border); 
+        padding: 10px 12px; 
+        font-size: 13px; 
+        color: #333;
+        background: #fff;
+    }
+
+    /* 입력 요소 스타일 */
+    select {
+        width: 100%;
+        height: 24px;
+        border: 1px solid var(--nexa-border);
+        padding: 0 5px;
+        font-size: 12px;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+    input[type="file"] {
+        font-size: 12px;
+        padding: 5px 0;
+    }
+    select:focus { border-color: var(--nexa-blue); outline: none; background-color: #f0f7ff; }
+
+    /* 안내 문구 박스 */
+    .nexa-info-box { 
+        background-color: #fdfdfd; 
+        padding: 10px; 
+        border: 1px solid #eee; 
+        margin-top: 8px; 
+        font-size: 11px; 
+        color: #777; 
+        line-height: 1.6;
+    }
+
+    /* 하단 버튼 바 */
+    .nexa-bottom-bar { 
+        padding: 20px; 
+        text-align: center; 
+        background: #f9f9f9; 
+        border: 1px solid var(--nexa-border);
+        margin-top: -1px;
+        width: 100%;
+        max-width: 700px;
+    }
+    .btn-nexa-upload { 
+        background: var(--nexa-blue); color: white; border: 1px solid #004080; 
+        padding: 8px 30px; cursor: pointer; font-size: 12px; font-weight: bold; border-radius: 2px;
+    }
+    .btn-nexa-cancel { 
+        display: inline-block; background: #606d81; color: white; border: 1px solid #4f5a6b; 
+        padding: 7px 25px; cursor: pointer; text-decoration: none; 
+        font-size: 12px; font-weight: bold; border-radius: 2px; margin-left: 10px;
+    }
+</style>
+
+<div class="portfolio-container">
+    <div class="nexa-card">
+        <div class="nexa-card-header">과제물 및 포트폴리오 업로드</div>
+        <form action="/upload_portfolio" method="post" enctype="multipart/form-data">
+            <table class="nexa-input-table">
+                <tr>
+                    <th>대상 교과목 선택</th>
+                    <td>
+                        <select name="subject_id" required>
+                            <option value="">-- 선택하세요 --</option>
+                            {% for s in subjects %}
+                            <option value="{{ s['id'] }}">
+                                {{ s['year'] }}년 {{ s['semester'] }} - {{ s['title'] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th>파일 첨부</th>
+                    <td>
+                        <input type="file" name="portfolio_file" required>
+                        <div class="nexa-info-box">
+                            • 허용 확장자: 이미지(JPG, PNG), PDF, 문서(DOCX, HWP)<br>
+                            • 대용량 파일은 업로드 속도가 저하될 수 있습니다.
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="nexa-bottom-bar">
+                <button type="submit" class="btn-nexa-upload">파일 서버 업로드</button>
+                <a href="/" class="btn-nexa-cancel">취소</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

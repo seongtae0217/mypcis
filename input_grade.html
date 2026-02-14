@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block title %}성적 데이터 입력{% endblock %}
+{% block title_path %}학사 행정 > 성적 데이터 입력{% endblock %}
+
+{% block content %}
+<style>
+    /* Nexa 스타일 공통 변수 */
+    :root {
+        --nexa-border: #c6c6c6;
+        --nexa-bg-header: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+        --nexa-blue: #0052a2;
+    }
+
+    .form-container { font-family: "Malgun Gothic", sans-serif; }
+
+    /* Nexa 스타일 카드 */
+    .nexa-card { 
+        border: 1px solid var(--nexa-border); 
+        background: #fff;
+        box-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        margin-bottom: 15px;
+        width: 100%;
+        max-width: 800px; /* 입력 편의를 위해 소폭 확장 */
+    }
+    .nexa-card-header { 
+        background: var(--nexa-bg-header); 
+        border-bottom: 1px solid var(--nexa-border);
+        padding: 6px 12px;
+        font-weight: bold;
+        font-size: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+    .nexa-card-header::before {
+        content: "▶";
+        font-size: 9px;
+        margin-right: 6px;
+        color: var(--nexa-blue);
+    }
+
+    /* Nexa 스타일 입력 테이블 */
+    .nexa-input-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .nexa-input-table th { 
+        background: #f4f4f4; 
+        border: 1px solid var(--nexa-border); 
+        padding: 6px 12px; 
+        text-align: left; 
+        width: 20%; 
+        font-size: 12px;
+        color: #444; 
+    }
+    .nexa-input-table td { 
+        border: 1px solid var(--nexa-border); 
+        padding: 6px 10px; 
+        font-size: 13px; 
+        color: #333;
+        background: #fff;
+    }
+
+    /* 입력 요소 스타일 */
+    input[type="text"], input[type="number"], select {
+        width: 100%;
+        height: 22px;
+        border: 1px solid var(--nexa-border);
+        padding: 0 5px;
+        font-size: 12px;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+    input:focus, select:focus { border-color: var(--nexa-blue); outline: none; background-color: #f0f7ff; }
+
+    /* 하단 버튼 바 */
+    .nexa-bottom-bar { 
+        padding: 15px; 
+        text-align: center; 
+        background: #f9f9f9; 
+        border: 1px solid var(--nexa-border);
+        margin-top: -1px;
+        width: 100%;
+        max-width: 800px;
+    }
+    .btn-nexa-save { 
+        background: #0052a2; color: white; border: 1px solid #004080; 
+        padding: 6px 25px; cursor: pointer; font-size: 12px; font-weight: bold; border-radius: 2px;
+    }
+    .btn-nexa-cancel { 
+        display: inline-block; background: #606d81; color: white; border: 1px solid #4f5a6b; 
+        padding: 5px 20px; cursor: pointer; text-decoration: none; 
+        font-size: 12px; font-weight: bold; border-radius: 2px; margin-left: 10px;
+    }
+</style>
+
+<div class="form-container">
+    <form action="/insert_grade" method="post">
+        <div class="nexa-card">
+            <div class="nexa-card-header">신규 성적 데이터 입력</div>
+            <table class="nexa-input-table">
+                <tr>
+                    <th>학년도</th>
+                    <td><input type="number" name="year" placeholder="YYYY" required></td>
+                    <th>이수학기</th>
+                    <td>
+                        <select name="semester">
+                            <option value="1학기">1학기</option>
+                            <option value="여름학기">여름학기</option>
+                            <option value="2학기">2학기</option>
+                            <option value="겨울학기">겨울학기</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th>교과목명</th>
+                    <td colspan="3"><input type="text" name="title" placeholder="과목명을 입력하세요" required></td>
+                </tr>
+                <tr>
+                    <th>이수구분</th>
+                    <td>
+                        <select name="category">
+                            <option value="전필">전공필수</option>
+                            <option value="전선">전공선택</option>
+                            <option value="2전필">2전공필수</option>
+                            <option value="2전선">2전공선택</option>
+                            <option value="교필">교양필수</option>
+                            <option value="교선">교양선택</option>
+                        </select>
+                    </td>
+                    <th>학점</th>
+                    <td><input type="number" name="credit" min="0" value="3" required></td>
+                </tr>
+                <tr>
+                    <th>취득성적</th>
+                    <td>
+                        <select name="grade">
+                            {% for g in ["A+", "A0", "A-", "B+", "B0", "B-", "C+", "C0", "C-", "D+", "D0", "D-", "F", "P"] %}
+                            <option value="{{ g }}">{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <th>재수강여부</th>
+                    <td>
+                        <input type="checkbox" name="retake" id="retake" style="width: auto; height: auto; vertical-align: middle;">
+                        <label for="retake" style="font-weight: normal; color: #333; cursor: pointer; vertical-align: middle; font-size: 12px;">재수강대상</label>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="nexa-bottom-bar">
+            <button type="submit" class="btn-nexa-save">성적 데이터 저장</button>
+            <a href="/" class="btn-nexa-cancel">홈으로</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
